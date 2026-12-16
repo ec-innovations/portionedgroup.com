@@ -113,3 +113,11 @@ p{margin:0}
   .copy{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){ .art .bead{animation:none} .faq summary::after{transition:none} }
+/* store badges (Dec 16): Apple's and Google's own badge artwork, the App Store badge first */
+.stores-cta{align-items:center;gap:8px}
+.stores-cta+.cta{margin-top:14px}
+.badge{display:inline-flex;align-items:center;border-radius:12px}
+.badge img{display:block;height:auto}
+.badge.apple img{width:162px}
+.badge.google img{width:207px;margin:-13px -13px -13px -12px}
+.badge:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
