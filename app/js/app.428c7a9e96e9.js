@@ -7877,7 +7877,8 @@ async function wipeAll(){
   WIPING = true;
   try { await wxpWipe(); } catch(e){}   /* Progress Photos */
   try { await hsClear(); } catch(e){}   /* v192 */
-  try { if (nativeBridge()) { nativePost({type:'notify', items:[]}); nativePost({type:'liveFast', on:false}); } } catch(e){}
+  try { if (nativeBridge()) { nativePost({type:'notify', items:[]}); nativePost({type:'liveFast', on:false}); const N = window.PORTIONED_NATIVE || {};   /* v192 #105 */
+    if (axT() && N.recTimer) nativePost({type:'recTimer', on:false}); if (AX_CT) nativePost({type:'cookTimer', on:false, id:'rec'}); COOK_TS.forEach(t => nativePost({type:'cookTimer', on:false, id:t.id})); if (N.liveShop) nativePost({type:'liveShop', on:false}); if (N.backupAuto) nativePost({type:'backupAuto', op:'off'}); } } catch(e){}
   await new Promise(res => { try { if (!BIG.db) return res(); const tx = BIG.db.transaction('kv', 'readwrite'); tx.objectStore('kv').clear(); tx.oncomplete = tx.onerror = tx.onabort = () => res(); setTimeout(res, 2000); } catch(e){ res(); } });
   try { if (BIG.db) BIG.db.close(); } catch(e){}
   if (WEB) { await W30.wipe(''); return; }
@@ -7903,6 +7904,7 @@ function pgDelAccount(){
         if (busy) return;
         if (!armed) { armed = true; err = ''; Sheet.redraw(); clearTimeout(t); t = setTimeout(() => { armed = false; if (document.querySelector('#sheet [data-delacct]')) Sheet.redraw(); }, 5000); return; }
         busy = true; clearTimeout(t); Sheet.redraw();
+        try { await hwOff(); } catch(e){}
         try { await syncRpc('delete_my_account', {}); }
         catch(e){ busy = false; armed = false; err = e && e.code === 'offline' ? 'No connection. Try again when you’re online.' : 'Your account couldn’t be deleted just now. Try again, or write to us from Settings › Contact us.'; Sheet.redraw(); return; }
         try { const st = authState(); st.session = null; authSave(st); } catch(e){}
@@ -7925,7 +7927,7 @@ function pgWipe(){
       const bk = sh.querySelector('[data-wipebak]'); if (bk) bk.onclick = () => downloadBackup();
       const go = sh.querySelector('[data-wipe]'); if (go) go.onclick = async () => {
         if (!armed) { armed = true; Sheet.redraw(); clearTimeout(t); t = setTimeout(() => { armed = false; if (document.querySelector('#sheet [data-wipe]')) Sheet.redraw(); }, 5000); return; }
-        go.disabled = true; await wipeAll(); };
+        go.disabled = true; clearTimeout(t); try { await hwOff(); } catch(e){} await wipeAll(); };
     } };
 }
 function pgConfirm(title, text, label, run){
@@ -19564,15 +19566,16 @@ function widgetSnap(){
     if (!canUse('nutrients')) { const xs = new Set(trackedX(p).map(x => x.k)); if (Array.isArray(snap.nuts)) snap.nuts = snap.nuts.filter(r => !xs.has(r.k)); if (Array.isArray(snap.dash)) snap.dash = snap.dash.filter(k => !xs.has(k)); } } catch(e){}   /* cc/014: extra nutrients are Plus */
   /* cc/004: for the watch: recent foods to log again, yesterday's meals to repeat, and the meals to pick from */
   try { const sum = m => r(Object.values(m).reduce((a, e) => a + kc1(entryTotals(normLogEntry(e)).kcal), 0));
+    const mac = L => ['protein', 'carbs', 'fat'].map(k => r(L.reduce((a, e) => a + (+entryTotals(normLogEntry(e))[k] || 0), 0)));   /* v192 #105: so the watch moves the macros too */
     const f = feat(p), sh = (id, n, done, x) => Object.assign({id:String(id), n:String(n || '').slice(0, 40), done:!!done}, x || {}), w = snap.w = {fastOn:!!f.fast.on, remind:!!(NT.on && NT.fast), fin:String(l10n('Fast finished'))};   /* the whole lists: the widgets only take the first 6 */
     const span = groceriesSpan(), ch = S.week.checked || {}; if (!span.waiting) w.groc = span.items.map(i => sh('i:' + i.ck, i.name, ch[i.ck])).concat(gExtras().map(x => sh('x:' + x.wk + ':' + x.xid, x.v.text, x.v.done))).slice(0, 80);
     if (f.routines.on) { const dn = routDone(dk, p); w.routines = routinesFor(p, dk).slice(0, 40).map(x => sh(x.id, x.name, dn[x.id])); }
     if (f.supps.on) { const tk = suppTaken(dk, p); w.supps = suSlots(p, iso(dNow())).slice(0, 40).map(x => sh(x.id, x.sp.name, tk[x.id], {dose:String(suAmt(x.sp) || '').slice(0, 20)})); }
     snap.slots = MEALS.map(m => ({k:m.k, l:String(l10n(m.l) || m.l || m.k)}));
-    snap.foods = recentFoods(8).map(f => ({id:String(f.key), n:String(f.name || '').slice(0, 40), kcal:sum(relogEntries({who:{[p]:true}}, f, {}))}));
+    snap.foods = recentFoods(8).map(f => ({id:String(f.key), n:String(f.name || '').slice(0, 40), kcal:sum(relogEntries({who:{[p]:true}}, f, {})), mac:mac(Object.values(relogEntries({who:{[p]:true}}, f, {})))}));
     if (widLocked('routines')) delete w.routines; if (widLocked('supps')) delete w.supps; if (widLocked('fast')) w.fastOn = false;   /* v185 */
     const Y = prevLogNow(dk); snap.yst = MEALS.filter(m => !logOf(dk, m.k).some(x => x[1].p === p)).map(m => { const L = logOf(Y.dk, m.k, Y.log).filter(x => x[1].p === p);
-      return L.length ? {k:m.k, n:L.map(x => x[1].n).slice(0, 3).join(', ').slice(0, 60), kcal:r(L.reduce((a, x) => a + kc1(entryTotals(x[1]).kcal), 0))} : null; }).filter(Boolean); } catch(e){}
+      return L.length ? {k:m.k, n:L.map(x => x[1].n).slice(0, 3).join(', ').slice(0, 60), kcal:r(L.reduce((a, x) => a + kc1(entryTotals(x[1]).kcal), 0)), mac:mac(L.map(x => x[1]))} : null; }).filter(Boolean); } catch(e){}
   return snap; }
 function widgetSync(){ if (!widgetsOK()) return; clearTimeout(WID_T);
   WID_T = setTimeout(() => { try { const s = widgetSnap(); if (!s) return; const j = JSON.stringify(s); if (j === WID_LAST) return; WID_LAST = j;
@@ -19620,8 +19623,8 @@ window.__portionedWidgetActs = async j => { let acts; try { acts = typeof j === 
     else if (a.t === 'yest') { const Y = await prevLog(wkA, dk), mk = String(a.m || ''), m = {};   /* cc/004 */
       if (MEALS.some(x => x.k === mk) && !logOf(dk, mk).some(x => x[1].p === p)) { logOf(Y.dk, mk, Y.log).filter(x => x[1].p === p).forEach(x => { const e = Object.assign({}, x[1], {at}); delete e.prep; delete e.pi; delete e.pn; delete e.pz; m[newEid()] = e; });
         if (Object.keys(m).length) { await api.patchWeekAt(wkA, {log:{[dk]:{[mk]: m}}}); n++; } } }
-    else if (a.t === 'recStop') { if (axT()) { await axTEnd(); n++; } }   /* F122 */
-    else if (a.t === 'recSkip') { if (axT()) { axTSkip(); n++; } }
+    else if (a.t === 'recStop') { if (axT()) { await axTEnd(at); n++; } }   /* F122 */
+    else if (a.t === 'recSkip') { if (axT()) { axTSkip(at); n++; } }
     else if (a.t === 'open') { Sheet.close(); const w = String(a.what || ''), tk = w.slice(0, 7) === 'turnon:' ? WID_TURNON[w.slice(7)] : '';
       if (tk) { openSettings(true); setTimeout(() => featFlash(tk), 450); n++; continue; }   /* v173: "Turn on Sleep in Portioned" */
       /* cc/012: the Recovery widget's Log button opens today's "Log a session" page */
@@ -20002,7 +20005,7 @@ function axTSend(){ const T = AXT, N = window.PORTIONED_NATIVE || {};
 { const ni = notifyItems; notifyItems = function(){ const L = ni(); const T = axT(); if (!T || !T.stop || !T.cx || (window.PORTIONED_NATIVE || {}).recTimer) return L; let at = T.seq[T.i].s + T.seq[T.i].ms; const per = axPer(T), out = [];
     for (let i = T.i + 1; i < T.seq.length && out.length < 20; i++) { if (at > Date.now()) out.push({id:`x.${i}`, at, title: l10n(REC_L[T.seq[i].k]), body: l10n(`Round ${Math.floor(i / per) + 1} of ${T.r}`), open:'today', sound: NT.sound}); at += T.seq[i].ms; }
     return out.concat(L).slice(0, 60); }; }
-function axTAdv(){ const T = axT(); if (!T || AX_ENDING) return; const now = Date.now(); let ch = false;
+function axTAdv(){ const T = axT(); if (!T || AX_ENDING || axHold()) return; const now = Date.now(); let ch = false;
   while (T.stop && T.i < T.seq.length) { const q = T.seq[T.i], end = q.s + q.ms; if (now < end) break; q.e = end; T.i++; ch = true; if (T.i < T.seq.length) T.seq[T.i].s = end; }
   if (T.i >= T.seq.length) { axTEnd(); return; }
   if (!T.stop && now - T.seq[T.i].s >= AX_MAXT * 6e4) { T.seq[T.i].e = T.seq[T.i].s + AX_MAXT * 6e4; T.i = T.seq.length; axTEnd(); return; }
@@ -20011,8 +20014,16 @@ function axTAdv(){ const T = axT(); if (!T || AX_ENDING) return; const now = Dat
   const c = document.querySelector('#sheet [data-axring]'); if (c) { const C = +c.dataset.axring; c.setAttribute('stroke-dasharray', `${(C * Math.min(1, (now - q.s) / q.ms)).toFixed(1)} ${C.toFixed(1)}`); } }
 const axTOpen = () => !!document.querySelector('#sheet [data-axtimer]') && Sheet.isOpen();
 /* the session ends: every type gets the minutes it really ran */
-async function axTEnd(){ const T = axT(); if (!T || AX_ENDING) return; if (!loaded() || S.readOnly || !AK.includes(T.p)) return; AX_ENDING = true;
-  try { const now = Date.now(); if (T.i < T.seq.length) { const q = T.seq[T.i]; if (q.s) q.e = Math.max(q.s, now); }
+/* v192 #105: a Stop or Skip tapped on the Lock Screen or the watch can reach the page late. The session goes back to the moment of the
+   tap (axTBack), and right after the app comes to the front the clock waits a moment for those taps (AX_HOLD) */
+let AX_HOLD = Date.now() + 2500; const axHold = () => !!(window.PORTIONED_NATIVE || {}).recTimer && Date.now() < AX_HOLD;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) AX_HOLD = Date.now() + 2500; });
+function axTBack(at){ const T = axT(); if (!T) return Date.now(); const t = Math.max(T.seq[0].s, Math.min(Date.now(), +at || Date.now()));
+  while (T.stop && T.i < T.seq.length - 1 && T.seq[T.i].s + T.seq[T.i].ms <= t) { const q = T.seq[T.i]; q.e = q.s + q.ms; T.i++; T.seq[T.i].s = q.e; }
+  while (T.i > 0 && (T.i >= T.seq.length || T.seq[T.i].s > t)) { if (T.seq[T.i]) { delete T.seq[T.i].s; delete T.seq[T.i].e; } T.i--; delete T.seq[T.i].e; }
+  const q = T.seq[T.i]; return T.stop ? Math.min(t, q.s + q.ms) : t; }
+async function axTEnd(tap){ const T = axT(); if (!T || AX_ENDING) return; if (!loaded() || S.readOnly || !AK.includes(T.p)) return; AX_ENDING = true;
+  try { const now = tap > 0 ? axTBack(tap) : Date.now(); if (T.i < T.seq.length) { const q = T.seq[T.i]; if (q.s) q.e = Math.max(q.s, now); }
     const did = T.seq.filter(q => q.s && q.e && q.e - q.s >= 1000), list = did.length ? did : [Object.assign({}, T.seq[0], {e: T.seq[0].s + 6e4})], by = new Map(); list.forEach(q => by.set(q.k, (by.get(q.k) || 0) + q.e - q.s));
     const t0 = T.seq[0].s, t1 = list[list.length - 1].e, date = iso(appDay(t0)), at = axClk(t0), g = T.cx ? 'c' + Date.now().toString(36).slice(-7) : '', r = Math.min(T.r, Math.floor(Math.min(T.i, T.seq.length - 1) / axPer(T)) + 1), open = axTOpen(), name = axTName(T);
     const items = [...by.entries()].map(([k, ms]) => Object.assign({k, min: Math.max(1, Math.min(600, Math.round(ms / 6e4))), temp: T.cx ? null : T.temp, u:T.u, at}, k === 'custom' && T.cn ? {n:T.cn} : {}, T.cx ? Object.assign({g, r}, T.n ? {gn:T.n} : {}) : {}));
@@ -20040,7 +20051,7 @@ function pgRecTimer(){ return { cls:'axtp', titleIsName:true, title: () => { con
       const k = q('[data-axskip]'); if (k) k.onclick = () => axTSkip();
       const e = q('[data-axend]'); if (e) e.onclick = () => axTEnd();
       const d = q('[data-axdisc]'); if (d) d.onclick = () => twoStep(d, 'Discard?', () => { AXT = null; axTSave(); axTSend(); Sheet.close(); render(); toast('Session discarded'); }); } }; }
-function axTSkip(){ const T = axT(); if (!T || T.i >= T.seq.length - 1) return; const now = Date.now(); T.seq[T.i].e = now; T.i++; T.seq[T.i].s = now; axTSave(); axTSend(); haptic('light'); if (axTOpen()) Sheet.redraw(); }
+function axTSkip(at){ const T = axT(); if (!T) return; const now = at > 0 ? axTBack(at) : Date.now(); if (T.i >= T.seq.length - 1) return; T.seq[T.i].e = now; T.i++; T.seq[T.i].s = now; axTSave(); axTSend(); if (at > 0) { AX_HOLD = 0; axTAdv(); } haptic('light'); if (axTOpen()) Sheet.redraw(); }
 setInterval(axTAdv, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(axTAdv, 250); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-axrun]')) { e.stopPropagation(); Sheet.open(pgRecTimer()); } });
 
@@ -21888,25 +21899,17 @@ document.addEventListener('click', e => { const t = e.target; if (!t.closest) re
    Nothing is guessed: a place we have no dishes for says so. */
 var SRV_MENU = false;   /* true once the server's food function knows op "menu" (server/food_menu.ts): the whole list in one go */
 /* places found in many countries, then each country's own. [name, other ways its brand is written] */
-var RS_ANY = ['Auntie Anne’s', 'Baskin-Robbins', 'Burger King', 'Cinnabon', 'Domino’s', 'Dunkin’', 'Five Guys', 'Hard Rock Cafe', 'KFC', 'Krispy Kreme', 'Little Caesars', 'McDonald’s', 'Papa Johns', 'Pizza Hut', 'Popeyes', 'Pret A Manger', 'Starbucks', 'Subway', 'Taco Bell', 'TGI Fridays', 'Wendy’s'];
+var RS_ANY = ['Auntie Anne’s', 'Baskin-Robbins', 'Burger King', 'Cinnabon', 'Domino’s', 'Dunkin’', 'Five Guys', 'KFC', 'Krispy Kreme', 'Little Caesars', 'McDonald’s', 'Papa Johns', 'Pizza Hut', 'Popeyes', 'Pret A Manger', 'Starbucks', 'Subway', 'Taco Bell', 'TGI Fridays', 'Wendy’s'];
 var RS_OF = {
   US:['A&W', 'Applebee’s', 'Arby’s', 'Auntie Anne’s', 'Baskin-Robbins', 'Bojangles', 'Bonefish Grill', 'Buffalo Wild Wings', 'Burger King', 'California Pizza Kitchen', 'Caribou Coffee', 'Carl’s Jr.', 'Carrabba’s', 'CAVA', 'Checkers', 'Chick-fil-A', 'Chili’s', 'Chipotle', 'Church’s Texas Chicken', 'Cinnabon', 'Cracker Barrel', 'Culver’s', 'Dairy Queen', 'Del Taco', 'Denny’s', 'Domino’s', 'Dunkin’', 'Dutch Bros', 'Einstein Bros. Bagels', 'El Pollo Loco', 'Firehouse Subs', 'First Watch', 'Five Guys', 'Freddy’s', 'Golden Corral', 'Hardee’s', 'IHOP', 'In-N-Out Burger', 'Jack in the Box', 'Jamba', 'Jason’s Deli', 'Jersey Mike’s', 'Jimmy John’s', 'KFC', 'Krispy Kreme', 'Little Caesars', 'LongHorn Steakhouse', 'Marco’s Pizza', 'McAlister’s Deli', 'McDonald’s', 'Moe’s Southwest Grill', 'Noodles & Company', 'Olive Garden', 'Outback Steakhouse', 'P.F. Chang’s', 'Panda Express', 'Panera Bread', 'Papa Johns', 'Papa Murphy’s', 'Pizza Hut', 'Popeyes', 'Portillo’s', 'Potbelly', 'Qdoba', 'Raising Cane’s', 'Red Lobster', 'Red Robin', 'Ruby Tuesday', 'Shake Shack', 'Smoothie King', 'Sonic Drive-In', 'Starbucks', 'Steak ’n Shake', 'Subway', 'Sweetgreen', 'Taco Bell', 'Texas Roadhouse', 'TGI Fridays', 'The Cheesecake Factory', 'Tropical Smoothie Cafe', 'Waffle House', 'Wendy’s', 'Whataburger', 'White Castle', 'Wingstop', 'Zaxby’s'],
-  CA:['A&W', 'Booster Juice', 'Boston Pizza', 'Dairy Queen', 'Harvey’s', 'Mary Brown’s', 'New York Fries', 'Pizza Pizza', 'Second Cup', 'St-Hubert', 'Swiss Chalet', 'The Keg', 'Tim Hortons', 'Wendy’s'],
-  MX:['Carl’s Jr.', 'Italianni’s', 'Sushi Itto'], JM:['Island Grill', 'Juici Patties'], DO:['Barra Payán'],
-  GB:['Caffè Nero', 'Costa Coffee', 'Greggs', 'Harvester', 'itsu', 'LEON', 'Nando’s', 'PizzaExpress', 'Toby Carvery', 'Wagamama', 'Wetherspoon', 'Wimpy', 'YO! Sushi', 'Zizzi'],
-  IE:['Abrakebabra', 'Apache Pizza', 'Eddie Rocket’s', 'Insomnia Coffee', 'Supermac’s'],
-  FR:['Brioche Dorée', 'Buffalo Grill', 'Flunch', 'Hippopotamus', 'La Mie Câline', 'O’Tacos'], BE:['EXKi', 'Panos'], NL:['Bagels & Beans', 'FEBO', 'New York Pizza'],
-  DE:['BackWerk', 'Block House', 'dean&david', 'Hans im Glück', 'L’Osteria', 'Nordsee', 'Vapiano'], AT:['L’Osteria', 'Nordsee', 'Vapiano'], CH:['Holy Cow!', 'tibits'],
-  IT:['La Piadineria', 'Old Wild West', 'Spizzico'], ES:['100 Montaditos', 'Foster’s Hollywood', 'Goiko', 'Rodilla', 'Telepizza'], PT:['A Padaria Portuguesa', 'Telepizza'],
-  SE:['Espresso House', 'MAX Burgers', 'Sibylla'], NO:['Espresso House', 'Peppes Pizza'], DK:['Joe & The Juice', 'Sunset Boulevard'], FI:['Hesburger', 'Kotipizza'],
-  PL:['Da Grasso', 'North Fish'], RO:['Jerry’s Pizza'], CZ:['Bageterie Boulevard'], GR:['Goody’s Burger House', 'Gregorys', 'Pizza Fan'], TR:['Kahve Dünyası', 'Köfteci Yusuf', 'Simit Sarayı', 'Tavuk Dünyası'],
-  BR:['Bob’s', 'China in Box', 'Giraffas', 'Habib’s', 'Madero', 'Outback Steakhouse', 'Spoleto'], AR:['Café Martínez', 'Havanna', 'Mostaza'], CO:['Crepes & Waffles', 'El Corral', 'Frisby', 'Juan Valdez'], CL:['Doggis', 'Juan Maestro'], PE:['Bembos', 'Norky’s', 'Pardos Chicken'],
-  AU:['Boost Juice', 'Gloria Jean’s', 'Grill’d', 'Guzman y Gomez', 'Hungry Jack’s', 'Muffin Break', 'Nando’s', 'Oporto', 'Red Rooster', 'Zambrero'], NZ:['BurgerFuel', 'Hell Pizza', 'Muffin Break'],
-  JP:['CoCo Ichibanya', 'Doutor', 'Lotteria', 'Matsuya', 'Mister Donut', 'MOS Burger', 'Saizeriya', 'Sukiya', 'Sushiro', 'Yoshinoya'], KR:['Ediya Coffee', 'Kyochon', 'Lotteria', 'Mom’s Touch', 'Paris Baguette', 'Tous les Jours'], CN:['Dicos', 'Haidilao', 'Luckin Coffee'],
-  IN:['Barbeque Nation', 'Bikanervala', 'Café Coffee Day', 'Chaayos', 'Haldiram’s', 'Wow! Momo'], PK:['Cheezious', 'OPTP', 'Savour Foods'], PH:['Chowking', 'Goldilocks', 'Greenwich', 'Jollibee', 'Mang Inasal', 'Max’s Restaurant', 'Red Ribbon', 'Shakey’s'],
-  TH:['Café Amazon', 'MK Restaurants', 'The Pizza Company'], VN:['Highlands Coffee', 'Phúc Long'], ID:['Es Teler 77', 'HokBen', 'J.CO Donuts'], MY:['Marrybrown', 'OldTown White Coffee', 'Secret Recipe'], SG:['Old Chang Kee', 'Toast Box', 'Ya Kun Kaya Toast'],
-  AE:['Al Baik', 'Zaatar w Zeit'], SA:['Al Baik', 'Herfy', 'Kudu'], EG:['Cook Door', 'Mo’men'], LB:['Crepaway', 'Zaatar w Zeit'], IL:['Aroma Espresso Bar', 'Burgeranch'],
-  ZA:['Chicken Licken', 'Debonairs Pizza', 'Mugg & Bean', 'Nando’s', 'Ocean Basket', 'Steers', 'Wimpy'], NG:['Chicken Republic', 'Mr Bigg’s'], KE:['Java House']};
+  CA:['A&W', 'Booster Juice', 'Boston Pizza', 'Dairy Queen', 'Harvey’s', 'New York Fries', 'Pizza Pizza', 'Second Cup', 'Swiss Chalet', 'Tim Hortons', 'Wendy’s'],
+  MX:['Carl’s Jr.'],
+  GB:['Nando’s'], DK:['Joe & The Juice'],
+  BR:['Bob’s', 'Outback Steakhouse'], AR:['Havanna'],
+  AU:['Nando’s'],
+  JP:['Yoshinoya'], KR:['Paris Baguette'],
+  IN:['Haldiram’s'], PH:['Goldilocks', 'Jollibee', 'Red Ribbon', 'Shakey’s'],
+  ZA:['Nando’s'], };
 RS_OF.PR = RS_OF.US;
 /* other ways a brand is written in the food databases */
 var RS_AKA = {'dunkin':['dunkin donuts'], 'papa johns':['papa johns pizza'], 'sonic drive in':['sonic'], 'jamba':['jamba juice'], 'panera bread':['panera'], 'tgi fridays':['tgi friday', 'fridays'], 'in n out burger':['in n out'], 'churchs texas chicken':['churchs chicken', 'churchs'],
@@ -23636,9 +23639,13 @@ function wxChartHTML(p, win){ const log = S.weights[p] || {}, tr = weightTrend(p
   const leg = [T ? '<span><i></i>Trend</span><span><i class="dot"></i>Each weigh-in</span>' : '', fat.length ? '<span><i class="fat"></i>Body fat</span>' : ''].join('');
   return (leg ? `<div class="wx-leg">${leg}</div>` : '') + `<svg class="wx-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight over the last ${Math.round(span)} days">${s}</svg>`; }
 /* the title row, with the Body fat switch when there are readings (on the pages, not on Today's card) */
-function wxHeadHTML(p, win){ const has = wxFatWin(p, win[0], win[win.length - 1]).length > 0;
+const wxFatAsk = () => { try { const h = healthPrefs(); return healthOK() && h.on && wxFatKind(h).length > 0 && !Object.keys(wxFat(myKey())).length; } catch(e){ return false; } };
+function wxHeadHTML(p, win){ const has = wxFatWin(p, win[0], win[win.length - 1]).length > 0 || (p === myKey() && wxFatAsk());
   return `<div class="wx-hd"><p class="xl-h">The last 30 days</p>${has ? `<label class="wx-sw"><span>Body fat</span><input type="checkbox" class="switch" data-wxfat aria-label="Body fat"${wxFatOn() ? ' checked' : ''}></label>` : ''}</div>`; }
-document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('[data-wxfat]')) return; try { if (i.checked) localStorage.setItem(WX_FAT, '1'); else localStorage.removeItem(WX_FAT); } catch(x){} if (Sheet.isOpen()) Sheet.redraw(); render(); });
+document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('[data-wxfat]')) return; try { if (i.checked) localStorage.setItem(WX_FAT, '1'); else localStorage.removeItem(WX_FAT); } catch(x){}
+  if (i.checked && wxFatAsk()) { (async () => { try { await nativeCall({type:'healthAuth', kinds:['weight', 'body']}, 120000); const h = healthPrefs(); h.at = 0; saveHealthPrefs(h); await healthSync(true); } catch(x){}
+      if (wxFatAsk()) toast(hcAndroid() ? 'Health Connect has no body fat readings yet' : 'Apple Health has no body fat readings yet'); if (Sheet.isOpen()) Sheet.redraw(); render(); })(); return; }
+  if (Sheet.isOpen()) Sheet.redraw(); render(); });
 /* from the first weigh-in to the goal, with a notch at each small step */
 const wxFirst = p => { const log = S.weights[p] || {}, d = Object.keys(log).sort()[0]; return d ? {date:d, kg:log[d]} : null; };
 function wxGoalBar(p){ const goal = feat(p).weight.goal, F = wxFirst(p), L = weightLatest(p); if (!goal || !F || !L || F.date === L.date || Math.abs(F.kg - goal) < 0.25) return '';
