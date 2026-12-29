@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' https://rgjdgsgmjarizigextvr.supabase.co wss://rgjdgsgmjarizigextvr.supabase.co https://world.openfoodfacts.org; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Portioned</title>
+<link rel="icon" type="image/svg+xml" href="icon.bda770f13083.svg">
+<link rel="stylesheet" href="css/app.923a5c7d87c5.css">
+</head><body>
+<div class="app" id="app">
+  <div class="main" id="main">
+    <div class="banner" id="banner" hidden></div>
+    <div class="scroller" id="scroller">
+      <section class="screen" data-screen="today" id="scr-today" aria-label="Today"></section>
+      <section class="screen" data-screen="groceries" id="scr-groceries" aria-label="Groceries" hidden></section>
+      <section class="screen" data-screen="nutrition" id="scr-nutrition" aria-label="Nutrition" hidden></section>
+      <section class="screen" data-screen="recipes" id="scr-recipes" aria-label="Recipes" hidden></section>
+      <section class="screen" data-screen="plan" id="scr-plan" aria-label="Plan" hidden></section>
+      <section class="screen" data-screen="kitchen" id="scr-kitchen" aria-label="Pantry staples" hidden></section>
+      <section class="screen" data-screen="settings" id="scr-settings" aria-label="Settings" hidden></section>
+    </div>
+    <nav class="tabbar" aria-label="Sections">
+      <div class="tpill">
+      <button class="tab" type="button" data-tab="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="1.7" fill="currentColor" stroke="none"/></svg>Today</button>
+      <button class="tab" type="button" data-tab="nutrition"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.6A8.5 8.5 0 1 0 20.4 13H11z"/><path d="M14.5 3.3a8.6 8.6 0 0 1 6.2 6.2h-6.2z"/></svg>Nutrition</button>
+      <button class="tab" type="button" data-tab="groceries"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7z"/><path d="M8.5 9 11 4M15.5 9 13 4M9.5 13v3.5M14.5 13v3.5"/></svg>Groceries<span class="tbadge" id="gBadge" hidden></span></button>
+      <button class="tab" type="button" data-tab="recipes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/></svg>Recipes</button>
+      </div>
+      <button class="tab-add" type="button" data-add aria-label="Add food"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </nav>
+  </div>
+  <div class="pmenu" id="pmenu" hidden role="dialog" aria-modal="true" aria-label="Add"><div class="pm-bg" data-pm-close></div><div class="pm-body" id="pmBody"></div><button type="button" class="pm-x" id="pmX" data-pm-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <div class="backdrop" data-sheet-close></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" tabindex="-1"></section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<div id="w30s" class="w30s" role="status"><h1>Portioned</h1><p>Opening…</p></div>
+<noscript><div class="w30s"><h1>Portioned</h1><p>Portioned needs JavaScript. Turn it on for this site, then reload the page.</p></div></noscript>
+<script src="js/boot.6f79ec8f6089.js"></script>
+</body></html>
