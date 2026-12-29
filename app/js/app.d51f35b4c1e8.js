@@ -5514,6 +5514,7 @@ function pgPick(ctx){
         if (e.target.closest('[data-brands]')) { const qq = ctx.q.trim().toLowerCase(); if (qq) { if (ctx.brands[qq] && ctx.brands[qq].state === 'error') delete ctx.brands[qq]; brandSearch(qq); } }
       };
       if (foodsOn && FOODDB.state !== 'ready') loadFoodDb().then(rerender);
+      if (foodsOn && ctx.q.trim()) autoBrands();   /* patch 117: opened with words already in it (a recipe's ingredient, Restaurants, Siri): the online search starts too */
       hookImgs(root.querySelector('#pkList'));
       /* v192 (her ask): in a go-to meal or a repeat food, a scan (or the label) comes back here and opens "how much" */
       const autoPick = (ctx.auto || lgOn) && !ctx.pickFood ? async f => { Sheet.popTo(self); noteRecentFood(f); Sheet.push(pgFood(lgFctx(f), f)); } : null;
@@ -21310,12 +21311,12 @@ setTimeout(() => lgOffer(12), 1600);   /* at a start of the app; busy for 15 sec
 
 /* ----- L11: Settings › Privacy. The rows live in Settings (so its search finds them) and open as a page like the other groups ----- */
 const lgIcon = () => svg('<path d="M12 3.2 5 6v5.2c0 4.3 2.9 7.9 7 9.6 4.1-1.7 7-5.3 7-9.6V6z"/><path d="m9.2 12 2 2 3.6-3.8"/>');
-function lgPrivacyRows(row){ const doc = (u, t, kw) => `<button type="button" class="srow2" data-ext="${u}" data-kw="${kw}">${sic(ICON.listc, 'var(--c-slate)')}<span class="s-main"><span class="s-t">${t}</span></span><span class="chev">${ICON.chev}</span></button>`;
-  return row('data-lgset="health"', sic(ICON.heart, 'var(--c-rose)'), 'Health information', lgHealthOff() ? 'Off' : 'On', '', 'health information consent privacy withdraw permission')
+function lgPrivacyRows(row){ const doc = (u, t, kw, ic) => `<button type="button" class="srow2" data-ext="${u}" data-kw="${kw}">${sic(ic || ICON.listc, 'var(--c-slate)')}<span class="s-main"><span class="s-t">${t}</span></span><span class="chev">${ICON.chev}</span></button>`;
+  return row('data-lgset="health"', sic(ICON.heart, 'var(--c-green)'), 'Health information', lgHealthOff() ? 'Off' : 'On', '', 'health information consent privacy withdraw permission')
     + (sampleFn && sampleFn.server ? row('data-set="aishare"', sic(ICON.spark, 'var(--c-purple)'), 'AI features', aiAllowed() ? 'On' : 'Off', '', 'ai features consent privacy sent') : '')
-    + row('data-lgset="request"', sic(ICON.mail, 'var(--c-teal)'), 'Make a request', '', 'Ask for a copy of your data, a fix or a deletion', 'request copy access correct delete data privacy rights email')
+    + row('data-lgset="request"', sic(ICON.mail, 'var(--c-orange)'), 'Make a request', '', 'Ask for a copy of your data, a fix or a deletion', 'request copy access correct delete data privacy rights email')
     + `<div class="srow2 lg-sid" data-kw="support id phone number code">${sic(ICON.tag, 'var(--c-orange)')}<span class="s-main"><span class="s-t">Support ID</span><span class="s-d num" data-notr dir="ltr">${esc(deviceId())}</span></span><button type="button" class="mini-btn" data-lgset="copy">Copy</button></div>`
-    + doc('https://portionedgroup.com/privacy', 'Privacy Policy', 'privacy policy') + doc('https://portionedgroup.com/terms', 'Terms of Use', 'terms of use conditions'); }
+    + doc('https://portionedgroup.com/privacy', 'Privacy Policy', 'privacy policy', ICON.book) + doc('https://portionedgroup.com/terms', 'Terms of Use', 'terms of use conditions'); }
 function pgLgHealth(){ return { title:'Health information', cls:'lghealth',
   body: () => `<label class="switch-row"><span>Allow Portioned to use my health information<small>What you eat, your targets, weight and trackers. It’s never sold or used for ads.</small></span><input type="checkbox" class="switch" id="lgHealth"${lgHealthOff() ? '' : ' checked'}></label>
     <p class="hint" style="margin:0">With this off, your food log and targets still work. Weight, fasting, sleep, medication, supplements, steps, activity, recovery, ${esc(healthName())} and AI features stop until you turn it on again. Nothing you logged is deleted.</p>
@@ -23068,7 +23069,7 @@ const hpEl = s => typeof s === 'function' ? s() : s ? hpFirst(...String(s).split
 const hpMi = label => () => { const L = [label, l10n(label)]; return [...document.querySelectorAll('#smMore [data-smi], #sheet .mi')].find(b => { const t = b.textContent.trim(); return L.some(x => t.startsWith(x)); }) || null; };
 const hpOpenSet = () => { Sheet.close(); if (!(S.setOpen instanceof Set)) S.setOpen = new Set(); S.setOpen.add('features'); openSettings(true); setTimeout(() => { const g = $('#setTracking'); if (g) g.scrollIntoView({block:'center'}); }, 80); };
 const hpTrk = k => { const f = feat(myKey() && AK.includes(myKey()) ? myKey() : AK[0]); const x = f && (k === 'activity' ? f.steps : f[k]); return !!(x && x.on) || (k === 'activity' && typeof actOn === 'function' && actOn(f)); };
-const hpOnStep = (k, name) => ({when: () => !hpTrk(k), pre: hpOpenSet, sel: `#scr-settings [data-ftog="${k}"]`, text: `First, turn on ${name} here, in Settings › Features.`, done: () => hpTrk(k)});
+const hpOnStep = (k, name) => ({trk:true, when: () => !hpTrk(k), pre: hpOpenSet, sel: `#scr-settings [data-ftog="${k}"]`, text: `First, turn on ${name} here, in Settings › Features.`, done: () => hpTrk(k)});
 const hpToday = () => { Sheet.close(); if (S.tab !== 'today') goTab('today'); render(); };
 /* a page's title, in any language (the title on screen is translated) */
 const hpTitleIs = t => { const v = hpSheetTitle(); return !!v && (v.includes(t) || v.includes(l10n(t))); };
@@ -23241,7 +23242,8 @@ HP_DEF['today/photos'] = {start: hpToday, steps:[
 /* the examples and guides built from the steps (the hand-built ones stay as they are) */
 const hpLocked = key => { const f = HP_FEAT[key]; return !!(f && !canUse(f)); };
 Object.entries(HP_DEF).forEach(([key, D]) => {
-  if (!HP_EX[key]) HP_EX[key] = {start: D.start, end: () => Sheet.close(), gen:true, steps: () => { const on = D.steps.find(s => s.when && s.when()), lock = hpLocked(key);
+  if (!HP_EX[key]) HP_EX[key] = {start: D.start, end: () => Sheet.close(), gen:true, steps: () => { const on = D.steps.find(s => s.trk && s.when && s.when()), lock = hpLocked(key);   /* patch 117: only the step that turns a tracker on; other steps have a when too since 112 */
+   
     /* a tracker that's off: the example shows where to turn it on, and says the rest happens on Today once it's on (nothing is switched on for show) */
     const L = on ? [on, {text:'Once it’s on, it has its own card on Today. Tap Guide me and I’ll walk you through it.'}] : D.steps.filter(s => !s.when || s.when());
     return [{title: (hpTopicOf(key) || {}).t || '', text:'Watch me show you. Nothing is saved.', big:'?'}, ...L.map((s, i) => ({n: i + 1, sel: s.sel ? (() => hpEl(s.sel)) : null, title:'', text: typeof s.text === 'function' ? s.text() : s.text,

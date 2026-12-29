@@ -4602,7 +4602,7 @@ html.a11y-nocolor .chip.over::before{content:"▲ "}
 html.a11y-nocolor .chip.warn::before{content:"▼ "}
 html.a11y-nocolor .gs-fit[data-st="over"] .gf-ring .v{stroke-dasharray:4 3}
 /* Button Shapes: text buttons and links are underlined, plain buttons get an outline */
-html.a11y-shapes a,html.a11y-shapes .sx-link,html.a11y-shapes .flink,html.a11y-shapes .rep-link,html.a11y-shapes .danger-link,html.a11y-shapes .lt-sub button,html.a11y-shapes .link{text-decoration:underline;text-underline-offset:3px}
+html.a11y-shapes a,html.a11y-shapes .textlink,html.a11y-shapes .sx-link,html.a11y-shapes .flink,html.a11y-shapes .rep-link,html.a11y-shapes .danger-link,html.a11y-shapes .lt-sub button,html.a11y-shapes .link{text-decoration:underline;text-underline-offset:3px}
 html.a11y-shapes .btn:not(.primary):not(.danger):not(.armed),html.a11y-shapes .round,html.a11y-shapes .mini-btn{box-shadow:inset 0 0 0 1.5px currentColor}
 /* On/Off Labels: a line in a switch that's on, a circle in one that's off */
 html.a11y-onoff .switch::before{content:"";position:absolute;pointer-events:none}
