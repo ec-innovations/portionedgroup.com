@@ -1,0 +1,33 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "3HRCDK52TN.com.ecinnovationsgroup.portioned"
+        ],
+        "components": [
+          {
+            "/": "/r",
+            "#": "?*",
+            "comment": "A recipe that travels inside its link"
+          },
+          {
+            "/": "/r/",
+            "#": "?*",
+            "comment": "The same, with the slash GitHub Pages adds"
+          },
+          {
+            "/": "/add",
+            "#": "?*",
+            "comment": "A food, a go-to meal or a card from Messages"
+          },
+          {
+            "/": "/add/",
+            "#": "?*",
+            "comment": "The same, with the slash"
+          }
+        ]
+      }
+    ]
+  }
+}

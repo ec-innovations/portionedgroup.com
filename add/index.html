@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iDAFNmVXENlyswWeQzN0COrbuIfpHlCkrlRxnh5MMvk='; style-src 'self' 'sha256-KDrq6jWM6H2z9uH9wtUnOUruX+lBj7PvMLJchff1ByM='; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Something for you · Portioned</title>
+<meta name="description" content="A friend sent you something from Portioned.">
+<meta property="og:title" content="Something for you">
+<meta property="og:description" content="A friend sent you something from Portioned.">
+<meta property="og:image" content="https://portionedgroup.com/img/share.png">
+<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0F13" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>.lk{padding:12px 0 56px}.lk .wrap{max-width:520px}.lk-card{background:var(--surface);border-radius:24px;padding:28px 24px;box-shadow:var(--shadow)}.lk-k{font-weight:700;font-size:14px;color:var(--blue-ink)}.lk h1{font-size:clamp(28px,8vw,38px);margin-top:6px;overflow-wrap:anywhere}.lk-s{margin-top:10px;color:var(--muted)}.lk ul{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}.lk li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.lk li span{min-width:0;overflow-wrap:anywhere}.lk li b{flex:none;font-weight:700}.lk li.d b{color:var(--muted);order:-1;width:104px}.lk li.d span{flex:1}.lk-code{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;text-align:center;font:900 34px/1.1 var(--display);letter-spacing:.12em}.lk .btn{justify-content:center;width:100%;margin-top:22px}.lk-n{margin-top:18px;font-size:15px;color:var(--muted)}.lk-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk-st .btn{margin-top:12px;background:var(--sunk);box-shadow:none;padding:0 10px}.lk-p{margin:18px 8px 0;font-size:14px;color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../"><img src="../img/icon-96.png" alt="" width="36" height="36"><span>Portioned</span></a></div></header>
+<main class="lk"><div class="wrap">
+<div class="lk-card">
+<p class="lk-k" id="k">From a friend</p>
+<h1 id="n">Something for you</h1>
+<p class="lk-s" id="s">A friend sent you something from Portioned. Open it in the app to see it.</p>
+<div id="b"></div>
+<a class="btn" id="o" href="portioned://add">Open in Portioned</a>
+<p class="lk-n">Don’t have Portioned yet? Get it, then come back to this page and tap Open in Portioned.</p>
+<div class="lk-st"><a class="btn soft" href="https://apps.apple.com/app/id6841213711" rel="noreferrer">App Store</a><a class="btn soft" href="https://play.google.com/store/apps/details?id=com.portionedgroup.portioned" rel="noreferrer">Google Play</a></div>
+</div>
+<p class="lk-p">What was sent to you is inside the link itself. Your browser reads it here, and it is never sent to this website.</p>
+</div></main>
+<script>'use strict';
+/* everything after # stays in this browser: it is read here, shown, and handed to the app by the button */
+(function(){var $=function(i){return document.getElementById(i)},T=function(v,n){return typeof v==='string'||typeof v==='number'?String(v).slice(0,400).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,n||60):''},A=function(v){return Array.isArray(v)?v:[]},set=function(k,n,s){if(k)$('k').textContent=k;if(n){$('n').textContent=n;document.title=n+' · Portioned'}if(s)$('s').textContent=s},
+list=function(rows,cls){if(!rows.length)return;var u=document.createElement('ul');rows.forEach(function(r){var l=document.createElement('li'),a=document.createElement('span'),c=document.createElement('b');if(cls)l.className=cls;a.textContent=r[0];l.appendChild(a);if(r[1]){c.textContent=r[1];l.appendChild(c)}u.appendChild(l)});$('b').appendChild(u)},
+raw=function(t){t=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(t,function(c){return c.charCodeAt(0)})},num=function(v){return typeof v==='number'&&isFinite(v)?Math.round(v*100)/100:0};
+var h=location.hash.slice(1);if(!h||h.length>9000)return;$('o').href='portioned://add#'+h;
+try{var q=new URLSearchParams(h),k=q.get('k'),d=q.get('d')||'',j=d?JSON.parse(new TextDecoder().decode(raw(d))):{};if(!j||typeof j!=='object')return;
+if(k==='goto'){var f=A(j.foods).slice(0,20),g=f.filter(function(x){return x&&x.src!=='fs'&&T(x.n)}),m=f.length-g.length;set('Go-to meal',T(j.n,40),'A friend sent you a go-to meal. Open it in Portioned to add it to yours, sized to your targets.');list(g.map(function(x){return[T(x.n)]}).concat(m?[[g.length?(m===1?'1 more food':m+' more foods'):(m===1?'1 food':m+' foods')]]:[]))}
+else if(k==='food')set('Food',T(j.n),'A friend sent you a food. Open it in Portioned to add it to your foods.');
+else if(k==='plan'){var N=A(j.n),D=j.d&&typeof j.d==='object'?j.d:{},p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(j.f||''),r=[];if(!p)return;for(var i=0;i<31;i++){var o=D[i];if(!o||typeof o!=='object')continue;var w=[];Object.keys(o).slice(0,8).forEach(function(x){A(o[x]).slice(0,3).forEach(function(z){var t=T(N[z]);if(t&&w.indexOf(t)<0)w.push(t)})});if(w.length)r.push([w.join(', '),new Date(+p[1],p[2]-1,+p[3]+i).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})])}set('Meal plan',j.w==='all'?'A meal plan for you':'Dinners for you','A friend sent you their plan.');list(r,'d')}
+else if(k==='invite'){var c=T(j.c,9).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return;set('Invitation','Join my group on Portioned','Share a meal plan and a grocery list. Your targets stay your own.');var e=document.createElement('p');e.className='lk-code';e.textContent=c.slice(0,3)+' '+c.slice(3);$('b').appendChild(e);var y=document.createElement('p');y.className='lk-n';y.textContent='Or type it in Portioned: Settings › Account › Join a group. A code works once, for 7 days.';$('b').appendChild(y)}
+else if(k==='portion'){var u=j.u==='oz'?' oz':j.u==='cup'?' cups':' g',n=T(j.n);set('Portion it',n,'How much goes on each plate.');list(A(j.p).slice(0,10).filter(function(x){return Array.isArray(x)&&T(x[0])&&num(x[1])>0}).map(function(x){return[T(x[0],24),num(x[1]).toLocaleString('en-US')+u]}))}
+else if(k==='water'&&num(j.g)>0)set('Water today',num(j.n)+' of '+num(j.g)+' '+(j.u==='oz'?'oz':'ml'),'A friend shared their water with you.');
+else if(k==='fast'&&num(j.g)>0)set('Fasting',Math.floor(num(j.m)/60)+' h '+Math.floor(num(j.m)%60)+' m of '+num(j.g)/60+' h','A friend shared their fast with you.');
+else if(k==='win')set('A win',j.k==='streak'&&num(j.n)>1?Math.floor(num(j.n))+' days in a row':j.k==='week'?Math.floor(num(j.n))+' of 7 days on target':j.k==='day'?'Day on target':j.k==='protein'?'Protein win':'Goal reached','A friend shared a win with you.');
+}catch(x){}})();</script>
+</body>
+</html>
